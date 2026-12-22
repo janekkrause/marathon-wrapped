@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie marathon recap</title>
+<meta name="claude:search" content="A year-end recap of a three-person movie marathon that picks one film for every year from 1960 onwards. It charts every score, ranks the best and worst films, compares the group with IMDb and profiles each critic's taste. Dark cinema styling with a marquee header, bar and scatter charts and a sortable scorecard. Also known as a movie night wrapped or film club year in review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a programme of full-width reels on cinema black. The year strip (one film per year) is the spine,
+   one tomato band carries the IMDb verdict, and the three critics get ticket stubs. Single dark theme by choice. */
+:root{
+  color-scheme: dark;
+  --black:#151015;      /* the room with the lights down */
+  --panel:#1f1820;      /* raised surface, chart surface */
+  --line:#3a2f3b;       /* hairlines and gridlines */
+  --axis:#5a4c5a;       /* baselines */
+  --cream:#f4ebd9;      /* primary text, fresh bars */
+  --muted:#a99ca6;      /* secondary text */
+  --tomato:#e8492f;     /* the one loud colour: rotten, and the verdict band */
+  --tomato-ink:#190b09; /* text on the tomato band */
+  --ticket:#f1e6cf;     /* ticket paper */
+  --ticket-ink:#1d151c;
+  --m:#338ced;          /* Mitch */
+  --r:#d28e05;          /* Rowan */
+  --j:#e24d8b;          /* Janek */
+  --display:"Big Shoulders Display","Big Shoulders",Impact,"Arial Narrow",sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--black);color:var(--cream);font-family:var(--body);font-size:17px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:76px 0}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;margin:0;text-wrap:balance;font-weight:900}
+h2{font-size:clamp(44px,7.4vw,88px);line-height:.9;letter-spacing:.005em}
+h3{font-size:30px;line-height:1;font-weight:800;letter-spacing:.01em}
+p{margin:0}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.lede{max-width:62ch;font-size:19px;margin-top:20px;color:var(--cream)}
+.small{font-size:14px;color:var(--muted)}
+.head{margin-bottom:36px}
+.num{font-family:var(--display);font-weight:900;line-height:.85}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* lettered dot: identity is the letter as well as the colour */
+.who{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:700;color:#fff;flex:none;box-shadow:0 0 0 2px var(--panel)}
+.who.m{background:var(--m)}.who.r{background:var(--r);color:#0b0b0b}.who.j{background:var(--j)}
+
+/* hero marquee */
+.hero{padding:44px 0 56px}
+.marquee{position:relative;padding:22px;border-radius:18px;background:#0c080c}
+.marquee::before,.marquee::after{content:"";position:absolute;inset:0;border-radius:18px;background-size:44px 44px;background-repeat:round}
+.marquee::before{background-image:radial-gradient(circle at 11px 11px,#ffd98a 0 3.5px,transparent 4.5px),radial-gradient(circle at 33px 33px,#ffd98a 0 3.5px,transparent 4.5px);animation:bulbA 1.4s steps(1) infinite}
+.marquee::after{background-image:radial-gradient(circle at 33px 11px,#ffd98a 0 3.5px,transparent 4.5px),radial-gradient(circle at 11px 33px,#ffd98a 0 3.5px,transparent 4.5px);animation:bulbB 1.4s steps(1) infinite}
+@keyframes bulbA{0%{opacity:1}50%{opacity:.28}}
+@keyframes bulbB{0%{opacity:.28}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.marquee::before,.marquee::after{animation:none;opacity:.8}}
+.sign{position:relative;z-index:1;background:var(--ticket);color:var(--ticket-ink);border-radius:8px;padding:clamp(22px,4.5vw,52px)}
+.sign .now{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.sign .now span{display:inline-flex;gap:8px;align-items:center}
+.sign .who{box-shadow:none}
+.sign h1{font-size:clamp(54px,11.5vw,150px);line-height:.82;margin:18px 0 0;letter-spacing:-.005em}
+.sign h1 em{font-style:normal;color:var(--tomato)}
+.sign p{font-size:clamp(17px,2vw,21px);max-width:56ch;margin-top:22px;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.stat{background:var(--panel);border-radius:14px;padding:20px}
+.stat .num{font-size:clamp(52px,6.4vw,78px)}
+.stat p{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.4}
+
+/* panels and chart chrome */
+.panel{background:var(--panel);border-radius:16px;padding:22px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#120d12;border-radius:999px;padding:4px}
+.seg button{font:600 14px var(--body);color:var(--muted);background:none;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:36px}
+.seg button:hover{color:var(--cream)}
+.seg button[aria-pressed="true"]{background:var(--cream);color:var(--ticket-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:10px;height:14px;border-radius:3px 3px 0 0;background:var(--cream);display:inline-block}
+.sw.rot{background:var(--tomato)}
+.sw.none{background:none;border:1.5px dashed var(--muted);border-radius:50%;width:11px;height:11px}
+.sw.dash{width:20px;height:0;border-radius:0;background:none;border-top:1.5px dashed var(--muted)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.plot{position:relative}
+.plot svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--body);fill:var(--muted);font-size:11px}
+svg .lab{fill:var(--cream);font-weight:600;font-size:12px}
+.tip{position:absolute;z-index:5;pointer-events:none;background:#0c080c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;width:212px;box-shadow:0 10px 30px #0009;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.tip b{display:block;font-size:14px;color:var(--cream)}
+.tip i{font-style:normal;color:var(--muted)}
+.tip .rowz{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-top:6px;font-variant-numeric:tabular-nums}
+.tip .rowz span:nth-child(odd){color:var(--muted)}
+.cap{font-size:14px;color:var(--muted);margin-top:14px;max-width:80ch}
+
+/* podium */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.rank{list-style:none;margin:16px 0 0;padding:0}
+.rank li{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}
+.rank .num{font-size:40px;font-variant-numeric:tabular-nums}
+.rank .t{font-weight:600}
+.rank .y{color:var(--muted);font-size:14px;margin-left:6px}
+.rank .trio{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.floor .num{color:var(--tomato)}
+
+/* verdict band */
+.verdict{background:var(--tomato);color:var(--tomato-ink)}
+.verdict .kicker{color:var(--tomato-ink)}
+.verdict h2 .num{font-size:1.9em;display:block;letter-spacing:-.01em}
+.verdict .lede{color:var(--tomato-ink);font-weight:500}
+.verdict .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:center}
+.verdict .panel{color:var(--cream)}
+.verdict ul{margin:20px 0 0;padding:0;list-style:none;font-weight:500}
+.verdict li{padding:9px 0;border-top:1.5px solid #190b0933}
+
+/* tickets */
+.tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.ticket{background:var(--panel);border-radius:18px;display:flex;flex-direction:column;min-width:0}
+.stub{position:relative;background:var(--ticket);color:var(--ticket-ink);border-radius:18px 18px 0 0;padding:20px 22px 22px;border-bottom:2px dashed #1d151c66}
+.stub::before,.stub::after{content:"";position:absolute;bottom:-11px;width:22px;height:22px;border-radius:50%;background:var(--black)}
+.stub::before{left:-11px}.stub::after{right:-11px}
+.stub .admit{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.stub .who{box-shadow:none;width:28px;height:28px;font-size:13px}
+.stub .name{font-family:var(--display);font-weight:900;font-size:76px;line-height:.82;text-transform:uppercase;margin-top:14px}
+.stub .type{font-weight:700;font-size:18px;margin-top:10px}
+.tbody{padding:22px;display:flex;flex-direction:column;gap:20px;flex:1}
+.avg{display:flex;align-items:flex-end;gap:12px}
+.avg .num{font-size:72px}
+.avg span{font-size:14px;color:var(--muted);padding-bottom:4px}
+.hist{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;align-items:end;height:112px}
+.hist div{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.hist i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;min-height:0}
+.hist b{font-size:12px;font-weight:600;color:var(--cream);margin-bottom:3px}
+.hist-x{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;font-size:11px;color:var(--muted);text-align:center;border-top:1px solid var(--axis);padding-top:4px;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin:0}
+.facts div{border-top:1px solid var(--line);padding-top:10px}
+.facts dt{font-size:13px;color:var(--muted);line-height:1.3}
+.facts dd{margin:4px 0 0;font-family:var(--display);font-weight:800;font-size:34px;line-height:1}
+.call{border-top:1px solid var(--line);padding-top:12px;font-size:15px}
+.call strong{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+
+/* pairs */
+.pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.pair .duo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.pair .duo .who{width:30px;height:30px;font-size:14px}
+.pair .duo .who+.who{margin-left:-16px}
+.pair .num{font-size:84px;margin-top:18px}
+.pair .of{font-size:14px;color:var(--muted);margin-top:8px}
+.pair p.say{margin-top:14px;font-size:16px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--cream);border-radius:999px;padding:3px 10px;margin-top:16px}
+
+/* dot strips */
+.strip-head,.strip-row{display:grid;grid-template-columns:230px 1fr 76px;gap:16px;align-items:center}
+.strip-head{font-size:11px;color:var(--muted);padding-bottom:4px}
+.scale{position:relative;height:16px;margin:0 12px}
+.scale span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.strip-row{border-top:1px solid var(--line);padding:6px 0}
+.strip-row .t{font-weight:600;line-height:1.25}
+.strip-row .t small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.track{position:relative;height:50px;margin:0 12px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 20%);border-right:1px solid var(--line)}
+.track .who{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.gap{font-size:14px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.chip{background:var(--panel);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px}
+.chip span{font-family:var(--display);font-weight:800;font-size:20px;margin-left:8px}
+
+/* patterns */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card p{margin-top:12px;color:var(--cream);font-size:16px}
+.bars{margin-top:18px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:118px 1fr 40px;gap:12px;align-items:center;font-size:14px}
+.bar .lbl{color:var(--muted)}
+.bar .rail{height:14px;position:relative}
+.bar .fill{height:14px;border-radius:0 4px 4px 0;background:#8d7a8a}
+.bar.hi .fill{background:var(--cream)}
+.bar.hi .lbl,.bar.hi .val{color:var(--cream);font-weight:600}
+.bar .val{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.rows{list-style:none;margin:16px 0 0;padding:0}
+.rows li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:9px 0;font-size:15px}
+.rows li span:last-child{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--muted);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.gtable td.top{color:var(--cream);font-weight:700}
+.gtable td{color:var(--muted)}
+.gtable td:first-child{color:var(--cream)}
+.gtable th .who{vertical-align:middle;margin-right:6px}
+
+/* coming up */
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.poster{border:1.5px dashed var(--axis);border-radius:16px;padding:22px}
+.poster .yr{font-family:var(--display);font-weight:900;font-size:60px;line-height:.85;color:var(--muted)}
+.poster h3{margin-top:12px}
+.poster p{font-size:15px;margin-top:10px}
+.poster .small{margin-top:6px}
+.poster.done{border-style:solid;border-color:var(--cream)}
+.poster.done .yr{color:var(--cream)}
+
+/* scorecard */
+details{background:var(--panel);border-radius:16px}
+summary{cursor:pointer;padding:20px 22px;font-weight:700;font-size:18px;border-radius:16px}
+details .scroll{padding:0 12px 16px}
+.score th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+.score th[aria-sort] button{color:var(--cream)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1.5px solid var(--cream)}
+.pill.rot{border-color:var(--tomato);color:#ff8f7c}
+.pill.none{border-style:dashed;border-color:var(--axis);color:var(--muted)}
+footer{padding:36px 0 70px;color:var(--muted);font-size:14px;max-width:80ch}
+
+@media (max-width:960px){
+  .tickets,.pairs,.next{grid-template-columns:1fr}
+  .verdict .grid{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  section{padding:56px 0}
+  .stats{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+  .strip-head,.strip-row{grid-template-columns:1fr 60px}
+  .strip-head .sp{display:none}
+  .strip-row .t{grid-column:1/-1}
+  .strip-head .scale{grid-column:1}
+  .bar{grid-template-columns:96px 1fr 36px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="marquee">
+      <div class="sign">
+        <div class="now">
+          <span>Now showing</span>
+          <span><i class="who m">M</i>Mitch</span>
+          <span><i class="who r">R</i>Rowan</span>
+          <span><i class="who j">J</i>Janek</span>
+        </div>
+        <h1>One film for <em>every year</em> since 1960</h1>
+        <p>Part 1 ran from Spartacus to Memento. Part 2 picks up in 2001 and is still going. This is what the scores say about the films, and about the three of us.</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">61</div><p>films scored by all three of us, out of 67 on the list</p></div>
+      <div class="stat"><div class="num">132</div><p>hours of screen time, give or take a toilet break</p></div>
+      <div class="stat"><div class="num">2.96</div><p>our average score out of 5. IMDb gave the same films 3.91</p></div>
+      <div class="stat"><div class="num">0</div><p>perfect 5s. In 186 scores so far, nobody has gone past 4.5</p></div>
+    </div>
+  </div>
+</header>
+
+<section id="run">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">The whole run</p>
+      <h2>67 years, one column each</h2>
+      <p class="lede">Every film on the list in year order. Taller is better. Anything under 2.5 is rotten by our own tomato rule.</p>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Whose scores to show">
+          <button type="button" data-view="a" aria-pressed="true">All three</button>
+          <button type="button" data-view="m" aria-pressed="false">Mitch</button>
+          <button type="button" data-view="r" aria-pressed="false">Rowan</button>
+          <button type="button" data-view="j" aria-pressed="false">Janek</button>
+        </div>
+        <div class="legend">
+          <span><i class="sw"></i>Fresh, 2.5 and up</span>
+          <span><i class="sw rot"></i>Rotten, under 2.5</span>
+          <span><i class="sw none"></i>No score yet</span>
+          <span><i class="sw dash"></i>The fresh line</span>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="plot" id="stripPlot" style="min-width:820px" tabindex="0" role="group" aria-label="Scores by year, 1960 to 2026. Use the left and right arrow keys to move between years.">
+          <svg id="strip" role="img" aria-label="Column chart of scores for each year from 1960 to 2026"></svg>
+          <div class="tip" id="stripTip" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="cap" id="stripCap"></p>
+    </div>
+  </div>
+</section>
+
+<section id="podium">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Best and worst</p>
+      <h2>Two films got 4.5 from everyone</h2>
+      <p class="lede">Goodfellas and Sicario are the only clean sweeps at the top. At the other end, David Lynch has two of the bottom four, with a Mel Brooks spoof wedged between them.</p>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>Top shelf</h3>
+        <ol class="rank" id="top"></ol>
+      </div>
+      <div class="panel floor">
+        <h3>The floor</h3>
+        <ol class="rank" id="bottom"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="verdict" id="imdb">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <p class="kicker">Us against the internet</p>
+        <h2><span class="num">0.95</span> stars harder than IMDb</h2>
+        <p class="lede">We scored 53 of the 61 films lower than IMDb did. On a 10 point scale we would be knocking almost two points off everything.</p>
+        <ul>
+          <li>Sicario is the one film we really rate above the crowd: 4.5 from us, 3.85 from IMDb.</li>
+          <li>Mulholland Drive is the biggest fall: 3.95 on IMDb, 0.7 from us.</li>
+          <li>Janek runs 1.25 under IMDb on average, Rowan 0.85 and Mitch 0.76.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="plot" id="scatterPlot">
+          <svg id="scatter" role="img" aria-label="Scatter chart of our average score against the IMDb score for each film. Most films sit below the line where the two scores match."></svg>
+          <div class="tip" id="scatterTip"></div>
+        </div>
+        <p class="cap">Each dot is one film. IMDb scores are halved to fit our 5 point scale. Dots above the line are the eight films we liked more than IMDb did.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="critics">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">The critics</p>
+      <h2>Three seats, three very different scorecards</h2>
+      <p class="lede">Each profile is built from the 61 films all three of us scored. The bars show how often each score was given.</p>
+    </div>
+    <div class="tickets" id="tickets"></div>
+  </div>
+</section>
+
+<section id="twins">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Taste twins</p>
+      <h2>Who agrees with who</h2>
+    </div>
+    <div class="pairs">
+      <div class="panel pair">
+        <div class="duo"><i class="who m">M</i><i class="who r">R</i>Mitch and Rowan</div>
+        <div class="num">26</div>
+        <p class="of">films with the exact same score, out of 61</p>
+        <p class="say">The closest pair. Their scores sit half a star apart on average, and they have matched on 43% of everything we have watched.</p>
+        <span class="tag">Closest pair</span>
+      </div>
+      <div class="panel pair">
+        <div class="duo"><i class="who r">R</i><i class="who j">J</i>Rowan and Janek</div>
+        <div class="num">32</div>
+        <p class="of">films where Rowan scored higher. Janek went higher on 9</p>
+        <p class="say">Their scores rise and fall together more than any other pair's. They like the same films. Janek just likes them a bit under half a star less.</p>
+        <span class="tag">Same taste, lower volume</span>
+      </div>
+      <div class="panel pair">
+        <div class="duo"><i class="who m">M</i><i class="who j">J</i>Mitch and Janek</div>
+        <div class="num">0.7</div>
+        <p class="of">stars apart on average, the widest gap of any pair</p>
+        <p class="say">Mitch scored higher on 33 films and Janek on 10. They do agree at the very top: Goodfellas, Heat, Whiplash and Sicario got 4.5 from both.</p>
+        <span class="tag">Furthest apart</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fights">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">The arguments</p>
+      <h2 id="fightsHead">The films that split the room</h2>
+      <p class="lede" id="fightsLede"></p>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <div class="legend">
+          <span><i class="who m">M</i>Mitch</span>
+          <span><i class="who r">R</i>Rowan</span>
+          <span><i class="who j">J</i>Janek</span>
+        </div>
+      </div>
+      <div class="strip-head"><span class="sp"></span><div class="scale" id="fightScale"></div><span style="text-align:right">Apart</span></div>
+      <div id="fightRows"></div>
+    </div>
+    <div style="margin-top:44px">
+      <h3>And eight times we all typed the same number</h3>
+      <div class="chips" id="same"></div>
+    </div>
+  </div>
+</section>
+
+<section id="patterns">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Patterns</p>
+      <h2>What the spreadsheet knows about us</h2>
+    </div>
+    <div class="cards">
+      <div class="panel card">
+        <h3>The longer it runs, the more we like it</h3>
+        <p>Films of two and a half hours or more average 3.4. Anything under 110 minutes averages 2.7. We are epic people.</p>
+        <div class="bars" id="runBars"></div>
+      </div>
+      <div class="panel card">
+        <h3>The 90s are our decade</h3>
+        <p>The one decade where all three of us land within a quarter star of each other. The 2000s and the 80s are where it gets ugly.</p>
+        <div class="bars" id="decBars"></div>
+      </div>
+      <div class="panel card">
+        <h3>The classics are winning</h3>
+        <p>Part 1 came in at 83% fresh. Part 2 is sitting at 55%, with nine rotten films out of 20 so far.</p>
+        <ul class="rows">
+          <li><span>Part 1, 1960 to 2000</span><span>34 of 41 fresh, average 3.0</span></li>
+          <li><span>Part 2, 2001 onwards</span><span>11 of 20 fresh, average 2.8</span></li>
+        </ul>
+      </div>
+      <div class="panel card">
+        <h3>Villeneuve yes, Lynch no</h3>
+        <p>Directors who turned up more than once. Denis Villeneuve has not scored under 4. David Lynch has not scored over 1.3.</p>
+        <ul class="rows">
+          <li><span>Denis Villeneuve</span><span>Sicario 4.5, Incendies 4.0</span></li>
+          <li><span>Martin Scorsese</span><span>Goodfellas 4.5, Gangs of New York 3.8, The King of Comedy 3.2</span></li>
+          <li><span>Sidney Lumet</span><span>Network 2.2, Before the Devil Knows You're Dead 2.2</span></li>
+          <li><span>David Lynch</span><span>Blue Velvet 1.3, Mulholland Drive 0.7</span></li>
+        </ul>
+      </div>
+      <div class="panel card">
+        <h3>What each of us goes for</h3>
+        <p>Average score by type of film. Horror and strange is the one shelf nobody likes. Comedy splits us the most: Mitch laughs, Janek does not.</p>
+        <div class="scroll">
+          <table class="gtable" id="gtable"></table>
+        </div>
+        <p class="small" style="margin-top:10px">Our own rough sorting, one type per film. The two westerns sit out: too few to average.</p>
+      </div>
+      <div class="panel card">
+        <h3>Two more things</h3>
+        <ul class="rows">
+          <li><span><strong>Robert De Niro is the fourth member.</strong> He is in six of the films: The Deer Hunter, The King of Comedy, Brazil, Goodfellas, Heat and Silver Linings Playbook.</span><span>average 3.6</span></li>
+          <li><span><strong>Subtitles are a hard sell.</strong> Incendies is the only one of the five foreign language films to clear 3. Army of Shadows, Oldboy, The Wind Rises and Burning did not.</span><span>average 2.4</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Coming up</p>
+      <h2>Still to watch, with a form guide</h2>
+      <p class="lede">Four films left before we catch up with the calendar, one score still owing, and one of us has already jumped ahead.</p>
+    </div>
+    <div class="next">
+      <div class="poster"><div class="yr">2021</div><h3>Licorice Pizza</h3><p>Mitch still owes a score. Rowan and Janek both gave it 2, so it would take a 3.5 to save it from rotten.</p><p class="small">133 min</p></div>
+      <div class="poster"><div class="yr">2022</div><h3>Barbarian</h3><p>Horror and strange is our lowest shelf at 2.3, and short films do worst with us. Brace.</p><p class="small">102 min, IMDb 3.5</p></div>
+      <div class="poster"><div class="yr">2023</div><h3>Poor Things</h3><p>IMDb says 3.85. We usually land about a star under that, and stranger films fall further.</p><p class="small">141 min, IMDb 3.85</p></div>
+      <div class="poster"><div class="yr">2024</div><h3>The Brutalist</h3><p>The second longest film on the whole list, after Lawrence of Arabia. Long films are our best bet, so this should go well.</p><p class="small">216 min, IMDb 3.6</p></div>
+      <div class="poster"><div class="yr">2025</div><h3>Good Luck, Have Fun, Don't Die</h3><p>A sci-fi comedy. The last one of those we watched was Spaceballs, which got 0.8.</p><p class="small">134 min, IMDb 3.5</p></div>
+      <div class="poster done"><div class="yr">2026</div><h3>Dune: Part Three</h3><p>Janek has gone early with a 4. Villeneuve is two from two with the group, so the other two scores should be safe.</p><p class="small">140 min</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" style="padding-top:0">
+  <div class="wrap">
+    <details>
+      <summary>The full scorecard: every film, every score</summary>
+      <div class="scroll">
+        <table class="score" id="score"></table>
+      </div>
+    </details>
+    <footer>
+      Scores are out of 5. Fresh means our average is 2.5 or more. IMDb scores are halved to match our scale. The headline numbers count the 61 films all three of us have scored, so Licorice Pizza and Dune: Part Three are left out of the averages until the missing scores are in. Run times are the ones in our spreadsheet.
+    </footer>
+  </div>
+</section>
+
+<script>
+// [title, year, minutes, Mitch, Rowan, Janek, IMDb halved, type]
+// type: C crime, W war and epics, S sci-fi, K comedy, H horror and strange, D drama, X western
+const RAW = [
+["Spartacus",1960,197,3.5,3.5,2,3.95,"W"],
+["The Hustler",1961,134,3.5,3,1.5,4,"D"],
+["Lawrence of Arabia",1962,222,4,4,4.5,4.15,"W"],
+["The Great Escape",1963,172,4,4,3,4.1,"W"],
+["Zulu",1964,138,3,2.5,3,3.85,"W"],
+["Repulsion",1965,105,1.5,1.5,1.5,3.8,"H"],
+["The Good, the Bad and the Ugly",1966,178,3,3,3,4.4,"X"],
+["Cool Hand Luke",1967,126,3,3.5,3,4.05,"D"],
+["2001: A Space Odyssey",1968,149,3.5,3.5,3.5,4.2,"S"],
+["Army of Shadows",1969,145,2.5,3,2.5,4.05,"W"],
+["Patton",1970,172,3.5,3,3,3.95,"W"],
+["The French Connection",1971,104,2.5,2.5,2,3.85,"C"],
+["Frenzy",1972,116,3.5,3,1.5,3.7,"C"],
+["The Exorcist",1973,122,3,2.5,2.5,4.05,"H"],
+["Chinatown",1974,131,2.5,4,3,4.1,"C"],
+["Jaws",1975,124,4.5,4,4,4.05,"H"],
+["Network",1976,121,1.5,2.5,2.5,4.05,"D"],
+["Close Encounters of the Third Kind",1977,138,3.5,3.5,2.5,3.8,"S"],
+["The Deer Hunter",1978,184,3.5,3.5,1.5,4.05,"W"],
+["Escape from Alcatraz",1979,96,2.5,3,2.5,3.9,"D"],
+["Ordinary People",1980,124,1.5,3,1,3.85,"D"],
+["Escape from New York",1981,99,2.5,3.5,2.5,3.55,"S"],
+["The King of Comedy",1982,109,3.5,4,2,3.9,"K"],
+["The Right Stuff",1983,193,3.5,3.5,4,3.9,"D"],
+["Beverly Hills Cop",1984,105,3.5,3.5,2.5,3.7,"C"],
+["Brazil",1985,132,4,4,3,3.95,"S"],
+["Blue Velvet",1986,120,2,1.5,0.5,3.85,"H"],
+["Spaceballs",1987,96,1,1,0.5,3.55,"S"],
+["Mississippi Burning",1988,128,3.5,4,3.5,3.9,"C"],
+["Do the Right Thing",1989,120,3,3,3.5,4,"D"],
+["Goodfellas",1990,145,4.5,4.5,4.5,4.35,"C"],
+["Barton Fink",1991,116,4,3.5,3.5,3.8,"H"],
+["Unforgiven",1992,131,2,3.5,3.5,4.1,"X"],
+["Dazed and Confused",1993,102,3.5,3.5,3.5,3.8,"K"],
+["Quiz Show",1994,133,4,3.5,3.5,3.75,"D"],
+["Heat",1995,170,4.5,4,4.5,4.15,"C"],
+["Bottle Rocket",1996,91,2.5,2,2,3.45,"K"],
+["Chasing Amy",1997,113,3.5,2.5,2.5,3.6,"K"],
+["The Thin Red Line",1998,170,2.5,2.5,2.5,3.8,"W"],
+["The Green Mile",1999,113,4.5,4,4,4.3,"D"],
+["Memento",2000,113,4,3,2.5,4.2,"C"],
+["Mulholland Drive",2001,147,0.5,1,0.5,3.95,"H"],
+["Gangs of New York",2002,167,4,4,3.5,3.75,"C"],
+["Oldboy",2003,120,3.5,2,0.5,4.15,"C"],
+["Layer Cake",2004,105,3.5,3.5,3,3.6,"C"],
+["A History of Violence",2005,96,3,1.5,1,3.7,"C"],
+["Children of Men",2006,109,4,4.5,4,3.95,"S"],
+["Before the Devil Knows You're Dead",2007,117,2.5,2,2,3.65,"C"],
+["Frost/Nixon",2008,122,2.5,2.5,2,3.8,"D"],
+["The Hurt Locker",2009,131,3.5,3.5,3,3.75,"W"],
+["Incendies",2010,131,4,4,4,4.15,"D"],
+["Midnight in Paris",2011,94,3,0.5,1.5,3.8,"K"],
+["Silver Linings Playbook",2012,122,3.5,3.5,2.5,3.85,"K"],
+["The Wind Rises",2013,126,2,2.5,2.5,3.9,"D"],
+["Whiplash",2014,106,4.5,4,4.5,4.25,"D"],
+["Sicario",2015,121,4.5,4.5,4.5,3.85,"C"],
+["Hell or High Water",2016,102,3,3,1,3.8,"C"],
+["Three Billboards",2017,115,4.5,2.5,2,4.05,"D"],
+["Burning",2018,148,1,1,1.5,3.7,"H"],
+["Midsommar",2019,148,3.5,2.5,4,3.55,"H"],
+["Sound of Metal",2020,120,2,4,3,3.85,"D"],
+["Licorice Pizza",2021,133,null,2,2,3.55,null],
+["Barbarian",2022,102,null,null,null,3.5,null],
+["Poor Things",2023,141,null,null,null,3.85,null],
+["The Brutalist",2024,216,null,null,null,3.6,null],
+["Good Luck, Have Fun, Don't Die",2025,134,null,null,null,3.5,null],
+["Dune: Part Three",2026,140,null,null,4,null,null]
+];
+const WHO = {m:"Mitch", r:"Rowan", j:"Janek"};
+const KEYS = ["m","r","j"];
+const F = RAW.map(a => {
+  const f = {t:a[0], y:a[1], run:a[2], m:a[3], r:a[4], j:a[5], imdb:a[6], g:a[7]};
+  const got = KEYS.map(k => f[k]).filter(v => v != null);
+  f.n = got.length;
+  f.a = got.length ? got.reduce((s,v) => s+v, 0) / got.length : null;
+  f.spread = got.length === 3 ? Math.max(...got) - Math.min(...got) : null;
+  return f;
+});
+const FULL = F.filter(f => f.n === 3);
+const mean = xs => xs.reduce((s,v) => s+v, 0) / xs.length;
+const f1 = v => v == null ? "none" : v.toFixed(1);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const $ = id => document.getElementById(id);
+
+function tipper(plot, tip){
+  return {
+    show(html, x, y){
+      tip.innerHTML = html;
+      const sc = plot.closest(".scroll");
+      const lo = sc ? sc.scrollLeft : 0;
+      const hi = (sc ? sc.scrollLeft + sc.clientWidth : plot.clientWidth) - tip.offsetWidth - 4;
+      let left = x + 16;
+      if (left > hi) left = x - 16 - tip.offsetWidth;
+      tip.style.left = Math.max(lo + 4, left) + "px";
+      tip.style.top = Math.max(4, Math.min(y, plot.clientHeight - tip.offsetHeight - 4)) + "px";
+      tip.classList.add("on");
+    },
+    hide(){ tip.classList.remove("on"); }
+  };
+}
+function filmTip(f){
+  let h = "<b>" + esc(f.t) + "</b><i>" + f.y + ", " + f.run + " min</i><div class='rowz'>";
+  if (f.n === 0) return h + "</div>Not watched yet. IMDb " + (f.imdb == null ? "has no score yet" : f.imdb.toFixed(2)) + ".";
+  KEYS.forEach(k => { h += "<span>" + WHO[k] + "</span><span>" + (f[k] == null ? "no score yet" : f1(f[k])) + "</span>"; });
+  if (f.n === 3) h += "<span>Our average</span><span>" + f1(f.a) + (f.a >= 2.5 ? " fresh" : " rotten") + "</span>";
+  h += "<span>IMDb</span><span>" + (f.imdb == null ? "none yet" : f.imdb.toFixed(2)) + "</span></div>";
+  return h;
+}
+
+/* ---------- the year strip ---------- */
+(function(){
+  const svg = $("strip"), plot = $("stripPlot"), tip = tipper(plot, $("stripTip"));
+  const ML = 34, MR = 10, STEP = 14, BW = 9, TOP = 14, S = 42, YMAX = 5.4;
+  const W = ML + F.length * STEP + MR, Y0 = TOP + YMAX * S, H = Y0 + 46;
+  const y = v => TOP + (YMAX - v) * S;
+  const cx = i => ML + i * STEP + STEP / 2;
+  let view = "a", active = -1;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+  function val(f){
+    if (view === "a") return f.n >= 2 ? f.a : null;
+    return f[view];
+  }
+  function draw(){
+    let s = "";
+    for (let g = 1; g <= 5; g++) s += "<line x1='" + ML + "' x2='" + (W - MR) + "' y1='" + y(g) + "' y2='" + y(g) + "' stroke='var(--line)'/><text x='" + (ML - 8) + "' y='" + (y(g) + 4) + "' text-anchor='end'>" + g + "</text>";
+    s += "<text x='" + (ML - 8) + "' y='" + (Y0 + 4) + "' text-anchor='end'>0</text>";
+    const split = ML + F.findIndex(f => f.y === 2001) * STEP;
+    s += "<line x1='" + split + "' x2='" + split + "' y1='" + Y0 + "' y2='" + (Y0 + 40) + "' stroke='var(--axis)'/>";
+    s += "<text x='" + (split - 8) + "' y='" + (Y0 + 38) + "' text-anchor='end'>Part 1: 1960 to 2000</text><text x='" + (split + 8) + "' y='" + (Y0 + 38) + "'>Part 2: 2001 onwards</text>";
+    s += "<rect id='hl' x='0' y='" + TOP + "' width='" + STEP + "' height='" + (Y0 - TOP) + "' fill='#ffffff' opacity='0'/>";
+    F.forEach((f, i) => {
+      const v = val(f), x = cx(i) - BW / 2;
+      if (v == null) {
+        s += "<circle cx='" + cx(i) + "' cy='" + (Y0 - 8) + "' r='4' fill='none' stroke='var(--muted)' stroke-width='1.5' stroke-dasharray='2.5 2'/>";
+      } else {
+        const t = y(v), h = Y0 - t, r = Math.min(3, h);
+        const part = view === "a" && f.n < 3;
+        s += "<path d='M" + x + " " + Y0 + "V" + (t + r) + "q0 " + (-r) + " " + r + " " + (-r) + "h" + (BW - 2 * r) + "q" + r + " 0 " + r + " " + r + "V" + Y0 + "z' fill='" + (v >= 2.5 ? "var(--cream)" : "var(--tomato)") + "'" + (part ? " opacity='.45'" : "") + "/>";
+      }
+      if (f.y % 10 === 0) s += "<text x='" + cx(i) + "' y='" + (Y0 + 17) + "' text-anchor='middle'>" + f.y + "</text>";
+    });
+    s += "<line x1='" + ML + "' x2='" + (W - MR) + "' y1='" + Y0 + "' y2='" + Y0 + "' stroke='var(--axis)'/>";
+    s += "<line x1='" + ML + "' x2='" + (W - MR) + "' y1='" + y(2.5) + "' y2='" + y(2.5) + "' stroke='var(--muted)' stroke-width='1.5' stroke-dasharray='6 4'/>";
+    s += "<text x='" + (ML - 8) + "' y='" + (y(2.5) + 4) + "' text-anchor='end'>2.5</text>";
+    // a few names on the chart: the two clean sweeps and the bottom of the pile
+    [["Goodfellas", 0], ["Sicario", 0], ["Mulholland Drive", 1]].forEach(([name, lead]) => {
+      const i = F.findIndex(f => f.t === name), v = val(F[i]);
+      if (v == null) return;
+      if (lead) {
+        s += "<line x1='" + cx(i) + "' x2='" + cx(i) + "' y1='" + (y(5.05) + 4) + "' y2='" + (y(v) - 4) + "' stroke='var(--muted)'/>";
+        s += "<text class='lab' x='" + cx(i) + "' y='" + y(5.05) + "' text-anchor='middle'>" + name + " " + f1(v) + "</text>";
+      } else {
+        s += "<text class='lab' x='" + cx(i) + "' y='" + (y(v) - 7) + "' text-anchor='middle'>" + name + " " + f1(v) + "</text>";
+      }
+    });
+    F.forEach((f, i) => { s += "<rect data-i='" + i + "' x='" + (ML + i * STEP) + "' y='" + TOP + "' width='" + STEP + "' height='" + (Y0 - TOP + 20) + "' fill='transparent'/>"; });
+    svg.innerHTML = s;
+    caption();
+    if (active >= 0) point(active);
+  }
+  function caption(){
+    const rated = F.filter(f => val(f) != null && (view !== "a" || f.n === 3)), fresh = rated.filter(f => val(f) >= 2.5).length;
+    const who = view === "a" ? "Our average" : WHO[view] + "'s scores";
+    let c = who + ": " + fresh + " fresh and " + (rated.length - fresh) + " rotten from " + rated.length + (view === "a" ? " films all three of us scored. " : " films. ");
+    c += view === "a"
+      ? "Licorice Pizza (2021) is drawn faded because only two scores are in. Dune: Part Three (2026) has one score, so it waits."
+      : "Switch back to All three for the group view.";
+    $("stripCap").textContent = c;
+  }
+  function point(i){
+    active = i;
+    const k = svg.clientWidth / W, hl = svg.querySelector("#hl");
+    hl.setAttribute("x", ML + i * STEP); hl.setAttribute("opacity", ".08");
+    tip.show(filmTip(F[i]), cx(i) * k, 8);
+  }
+  function clear(){ active = -1; const hl = svg.querySelector("#hl"); if (hl) hl.setAttribute("opacity", "0"); tip.hide(); }
+  svg.addEventListener("pointermove", e => { const i = e.target.dataset && e.target.dataset.i; if (i != null && +i !== active) point(+i); });
+  svg.addEventListener("pointerdown", e => { const i = e.target.dataset && e.target.dataset.i; if (i != null) point(+i); });
+  svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") clear(); });
+  plot.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    point(Math.max(0, Math.min(F.length - 1, (active < 0 ? (e.key === "ArrowRight" ? -1 : F.length) : active) + (e.key === "ArrowRight" ? 1 : -1))));
+  });
+  plot.addEventListener("blur", clear);
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    view = b.dataset.view;
+    document.querySelectorAll(".seg button").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+    draw();
+  }));
+  draw();
+})();
+
+/* ---------- podium ---------- */
+(function(){
+  const li = f => "<li><span class='num'>" + f1(f.a) + "</span><span><span class='t'>" + esc(f.t) + "</span><span class='y'>" + f.y + "</span><span class='trio'>Mitch " + f1(f.m) + " · Rowan " + f1(f.r) + " · Janek " + f1(f.j) + "</span></span></li>";
+  const s = [...FULL].sort((a, b) => b.a - a.a || a.y - b.y);
+  $("top").innerHTML = s.slice(0, 8).map(li).join("");
+  $("bottom").innerHTML = s.slice(-8).reverse().map(li).join("");
+})();
+
+/* ---------- us against IMDb ---------- */
+(function(){
+  const svg = $("scatter"), plot = $("scatterPlot"), tip = tipper(plot, $("scatterTip"));
+  const W = 640, H = 470, ML = 46, MR = 18, MT = 18, MB = 50, X0 = 3.4, X1 = 4.5;
+  const x = v => ML + (v - X0) / (X1 - X0) * (W - ML - MR);
+  const y = v => MT + (5 - v) / 5 * (H - MT - MB);
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  let s = "";
+  for (let g = 0; g <= 5; g++) s += "<line x1='" + ML + "' x2='" + (W - MR) + "' y1='" + y(g) + "' y2='" + y(g) + "' stroke='" + (g ? "var(--line)" : "var(--axis)") + "'/><text x='" + (ML - 8) + "' y='" + (y(g) + 4) + "' text-anchor='end'>" + g + "</text>";
+  [3.5, 4, 4.5].forEach(g => { s += "<text x='" + x(g) + "' y='" + (y(0) + 17) + "' text-anchor='middle'>" + g.toFixed(1) + "</text>"; });
+  s += "<text x='" + ((ML + W - MR) / 2) + "' y='" + (H - 8) + "' text-anchor='middle'>IMDb score, halved</text>";
+  s += "<text transform='translate(13 " + ((MT + H - MB) / 2) + ") rotate(-90)' text-anchor='middle'>Our average</text>";
+  s += "<line x1='" + x(X0) + "' y1='" + y(X0) + "' x2='" + x(X1) + "' y2='" + y(X1) + "' stroke='var(--muted)' stroke-width='1.5' stroke-dasharray='6 4'/>";
+  s += "<text x='" + (x(X0) + 8) + "' y='" + (y(4.72)) + "'>Above the line: we liked it more</text>";
+  s += "<text x='" + (x(X1) - 4) + "' y='" + (y(0.22)) + "' text-anchor='end'>Below the line: IMDb liked it more</text>";
+  FULL.forEach(f => {
+    const up = f.a > f.imdb;
+    s += "<circle cx='" + x(f.imdb) + "' cy='" + y(f.a) + "' r='5.5' fill='" + (up ? "var(--cream)" : "#8d7a8a") + "' stroke='var(--panel)' stroke-width='2'/>";
+  });
+  const lab = {"Sicario":"l", "Goodfellas":"t", "Mulholland Drive":"r", "Spaceballs":"r", "Burning":"l", "Blue Velvet":"r"};
+  FULL.forEach(f => {
+    const p = lab[f.t]; if (!p) return;
+    const px = x(f.imdb), py = y(f.a);
+    s += p === "t" ? "<text class='lab' x='" + px + "' y='" + (py - 11) + "' text-anchor='middle'>" + f.t + "</text>"
+      : "<text class='lab' x='" + (px + (p === "l" ? -10 : 10)) + "' y='" + (py + 4) + "' text-anchor='" + (p === "l" ? "end" : "start") + "'>" + f.t + "</text>";
+  });
+  FULL.forEach((f, i) => { s += "<circle data-i='" + i + "' cx='" + x(f.imdb) + "' cy='" + y(f.a) + "' r='12' fill='transparent'/>"; });
+  svg.innerHTML = s;
+  const show = e => {
+    const i = e.target.dataset && e.target.dataset.i; if (i == null) return;
+    const f = FULL[+i], k = svg.clientWidth / W, d = f.a - f.imdb;
+    tip.show(filmTip(f) + "<div style='margin-top:6px'>" + Math.abs(d).toFixed(2) + (d > 0 ? " above IMDb" : " below IMDb") + "</div>", x(f.imdb) * k, y(f.a) * k + 14);
+  };
+  svg.addEventListener("pointermove", show);
+  svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointerleave", () => tip.hide());
+})();
+
+/* ---------- the critics ---------- */
+(function(){
+  const P = {
+    m: {type:"The Defender",
+        say:"Top scorer of the three, and the one most likely to back a film the other two have binned: Three Billboards, Oldboy, Midnight in Paris, A History of Violence. Not a soft touch though. Network got 1.5 and Unforgiven a 2.",
+        love:["Three Billboards","4.5 when the others gave 2.5 and 2"], hate:["Unforgiven","2 when the others both gave 3.5"]},
+    r: {type:"The Swing Vote",
+        say:"Sits closest to the other two on almost everything, so Rowan's number is usually near the group's. Gives the most 4s of anyone (13) but guards the 4.5: only Goodfellas, Children of Men and Sicario have earned one. Cooled off the most in part 2, from 3.2 down to 2.8.",
+        love:["Ordinary People","3 when the others gave 1.5 and 1"], hate:["Midnight in Paris","0.5 when the others gave 3 and 1.5"]},
+    j: {type:"The Hard Marker",
+        say:"Half a star under the others on average and owner of four of the six 0.5s ever given. The top of the list is loved as much as anyone's though: five 4.5s, and the only one of us to put Lawrence of Arabia there.",
+        love:["Midsommar","4 when the others gave 3.5 and 2.5"], hate:["Oldboy","0.5 when the others gave 3.5 and 2"]}
+  };
+  const bins = []; for (let b = 0.5; b <= 5; b += 0.5) bins.push(b);
+  $("tickets").innerHTML = KEYS.map(k => {
+    const xs = FULL.map(f => f[k]), others = KEYS.filter(o => o !== k);
+    const counts = bins.map(b => xs.filter(v => v === b).length), mx = 18, mode = Math.max(...counts);
+    const hi = FULL.filter(f => f[k] > Math.max(...others.map(o => f[o]))).length;
+    const lo = FULL.filter(f => f[k] < Math.min(...others.map(o => f[o]))).length;
+    const under = xs.filter(v => v < 2.5).length, tops = xs.filter(v => v === 4.5).length;
+    const hist = counts.map((c, i) => "<div title='" + bins[i] + ": " + c + " films'>" + (c === mode ? "<b>" + c + "</b>" : "") + "<i style='height:" + (c / mx * 84) + "px;background:var(--" + k + ")'></i></div>").join("");
+    const p = P[k];
+    return "<article class='ticket'>" +
+      "<div class='stub'><div class='admit'><span>Admit one</span><i class='who " + k + "'>" + WHO[k][0] + "</i></div><div class='name'>" + WHO[k] + "</div><div class='type'>" + p.type + "</div></div>" +
+      "<div class='tbody'>" +
+      "<div class='avg'><div class='num'>" + mean(xs).toFixed(2) + "</div><span>average score<br>out of 5</span></div>" +
+      "<p>" + p.say + "</p>" +
+      "<div><div class='hist' role='img' aria-label='" + WHO[k] + ": how often each score from 0.5 to 5 was given. " + bins.map((b, i) => b + ": " + counts[i]).join(", ") + ".'>" + hist + "</div>" +
+      "<div class='hist-x'>" + bins.map(b => "<span>" + b + "</span>").join("") + "</div></div>" +
+      "<dl class='facts'>" +
+      "<div><dt>Highest score in the room, alone</dt><dd>" + hi + "</dd></div>" +
+      "<div><dt>Lowest score in the room, alone</dt><dd>" + lo + "</dd></div>" +
+      "<div><dt>Films given 4.5</dt><dd>" + tops + "</dd></div>" +
+      "<div><dt>Films given under 2.5</dt><dd>" + under + "</dd></div>" +
+      "</dl>" +
+      "<div class='call'><strong>Stood up for</strong>" + p.love[0] + ": " + p.love[1] + "</div>" +
+      "<div class='call'><strong>Turned on</strong>" + p.hate[0] + ": " + p.hate[1] + "</div>" +
+      "</div></article>";
+  }).join("");
+})();
+
+/* ---------- the arguments ---------- */
+(function(){
+  const rows = FULL.filter(f => f.spread >= 2).sort((a, b) => b.spread - a.spread || a.y - b.y);
+  const jLow = rows.filter(f => f.j < Math.min(f.m, f.r)).length;
+  const mHigh = rows.filter(f => f.m > Math.max(f.r, f.j)).length;
+  $("fightsLede").textContent = rows.length + " films put 2 stars or more between the highest and lowest score. Janek holds the low score in " + jLow + " of them, and Mitch the high score in " + mHigh + ".";
+  $("fightScale").innerHTML = [0,1,2,3,4,5].map(v => "<span style='left:" + v * 20 + "%'>" + v + "</span>").join("");
+  $("fightRows").innerHTML = rows.map(f => {
+    const pts = KEYS.map(k => ({k, v:f[k], dy:0})).sort((a, b) => a.v - b.v);
+    for (let i = 1; i < pts.length; i++) if (pts[i].v - pts[i-1].v < 0.3) { pts[i-1].dy = -11; pts[i].dy = 11; }
+    return "<div class='strip-row'><div class='t'>" + esc(f.t) + "<small>" + f.y + "</small></div>" +
+      "<div class='track' role='img' aria-label='Mitch " + f.m + ", Rowan " + f.r + ", Janek " + f.j + "'>" +
+      pts.map(p => "<i class='who " + p.k + "' title='" + WHO[p.k] + " " + p.v + "' style='left:" + p.v * 20 + "%;margin-top:" + p.dy + "px'>" + WHO[p.k][0] + "</i>").join("") +
+      "</div><div class='gap'>" + f1(f.spread) + "</div></div>";
+  }).join("");
+  $("same").innerHTML = FULL.filter(f => f.spread === 0).sort((a, b) => b.m - a.m || a.y - b.y).map(f => "<div class='chip'>" + esc(f.t) + "<span>" + f1(f.m) + "</span></div>").join("");
+})();
+
+/* ---------- patterns ---------- */
+(function(){
+  const bar = (lbl, v, n, hi) => "<div class='bar" + (hi ? " hi" : "") + "' title='" + n + " films'><span class='lbl'>" + lbl + "</span><span class='rail'><span class='fill' style='display:block;width:" + v / 5 * 100 + "%'></span></span><span class='val'>" + v.toFixed(1) + "</span></div>";
+  const grp = (list, hiIdx) => { const top = Math.max(...list.map(g => g[1])); return list.map(g => bar(g[0], g[1], g[2], g[1] === top)).join(""); };
+  const pick = fn => { const fs = FULL.filter(fn); return [mean(fs.map(f => f.a)), fs.length]; };
+  $("runBars").innerHTML = grp([
+    ["150 min and over", ...pick(f => f.run >= 150)],
+    ["110 to 149 min", ...pick(f => f.run >= 110 && f.run < 150)],
+    ["Under 110 min", ...pick(f => f.run < 110)]
+  ]);
+  $("decBars").innerHTML = grp([1960,1970,1980,1990,2000,2010].map(d => [d + "s", ...pick(f => f.y >= d && f.y < d + 10)]));
+  const G = [["C","Crime"],["W","War and epics"],["D","Drama"],["S","Sci-fi"],["K","Comedy"],["H","Horror and strange"]];
+  $("gtable").innerHTML = "<thead><tr><th>Type</th><th class='n'>Films</th>" + KEYS.map(k => "<th class='n'><i class='who " + k + "'>" + WHO[k][0] + "</i>" + WHO[k] + "</th>").join("") + "</tr></thead><tbody>" +
+    G.map(([c, name]) => {
+      const fs = FULL.filter(f => f.g === c), vs = KEYS.map(k => mean(fs.map(f => f[k]))), top = Math.max(...vs);
+      return "<tr><td>" + name + "</td><td class='n'>" + fs.length + "</td>" + vs.map(v => "<td class='n" + (v.toFixed(1) === top.toFixed(1) ? " top" : "") + "'>" + v.toFixed(1) + "</td>").join("") + "</tr>";
+    }).join("") + "</tbody>";
+})();
+
+/* ---------- full scorecard ---------- */
+(function(){
+  const cols = [["y","Year",1],["t","Film",0],["run","Minutes",1],["m","Mitch",1],["r","Rowan",1],["j","Janek",1],["a","Ours",1],["imdb","IMDb",1]];
+  let key = "y", dir = 1;
+  function draw(){
+    const rows = [...F].sort((a, b) => {
+      const va = a[key], vb = b[key];
+      if (va == null) return 1; if (vb == null) return -1;
+      return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * dir || a.y - b.y;
+    });
+    $("score").innerHTML = "<thead><tr>" + cols.map(c => "<th" + (c[2] ? " class='n'" : "") + (c[0] === key ? " aria-sort='" + (dir > 0 ? "ascending" : "descending") + "'" : "") + "><button type='button' data-k='" + c[0] + "'>" + c[1] + "</button></th>").join("") + "<th>Verdict</th></tr></thead><tbody>" +
+      rows.map(f => "<tr><td class='n'>" + f.y + "</td><td>" + esc(f.t) + "</td><td class='n'>" + f.run + "</td>" +
+        KEYS.map(k => "<td class='n'>" + (f[k] == null ? "" : f1(f[k])) + "</td>").join("") +
+        "<td class='n'>" + (f.n ? f1(f.a) : "") + "</td><td class='n'>" + (f.imdb == null ? "" : f.imdb.toFixed(2)) + "</td><td>" +
+        (f.n === 3 ? (f.a >= 2.5 ? "<span class='pill'>Fresh</span>" : "<span class='pill rot'>Rotten</span>") : f.n ? "<span class='pill none'>" + f.n + " of 3 scores</span>" : "<span class='pill none'>To watch</span>") +
+        "</td></tr>").join("") + "</tbody>";
+  }
+  $("score").addEventListener("click", e => {
+    const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+    dir = k === key ? -dir : (k === "t" || k === "y" ? 1 : -1); key = k; draw();
+    const b = $("score").querySelector("button[data-k='" + k + "']"); if (b) b.focus();
+  });
+  draw();
+  addEventListener("claude:export", e => e.detail.setRows("#score", [...F].map(f => ({Year:String(f.y), Film:f.t, Minutes:String(f.run), Mitch:f.m == null ? "" : String(f.m), Rowan:f.r == null ? "" : String(f.r), Janek:f.j == null ? "" : String(f.j), Ours:f.n ? f1(f.a) : "", IMDb:f.imdb == null ? "" : String(f.imdb)}))));
+})();
+</script>
+</body>
+</html>
