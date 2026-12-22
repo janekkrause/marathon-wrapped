@@ -40,7 +40,7 @@ body{background:var(--black);color:var(--cream);font-family:var(--body);overflow
 .nav{width:52px;height:52px;border-radius:50%;border:1.5px solid #5a4c5a;background:none;color:var(--cream);cursor:pointer;font:700 22px var(--body);flex:none}
 .nav:hover{border-color:var(--cream)}
 .nav:disabled{opacity:.3;cursor:default}
-@media (max-width:760px){.nav{display:none}}
+@media (max-width:760px),(hover:none){.nav{display:none}}
 
 /* slides */
 .sc{position:absolute;inset:0;padding:calc(var(--u)*17) calc(var(--u)*8) calc(var(--u)*12);display:flex;flex-direction:column;justify-content:center;visibility:hidden}

@@ -213,6 +213,29 @@ details .scroll{padding:0 12px 16px}
 .pill.none{border-style:dashed;border-color:var(--axis);color:var(--muted)}
 footer{padding:36px 0 70px;color:var(--muted);font-size:14px;max-width:80ch}
 
+/* floating props: a small row above each heading on phones, a cluster to its right on wide screens */
+.props{display:flex;align-items:center;gap:10px;pointer-events:none;height:66px;margin-bottom:10px;--k:.5}
+.fp{flex:none;width:calc(var(--s)*var(--k)*1px);height:calc(var(--s)*var(--k)*1px);margin-top:calc(var(--o,0)*var(--k)*1px);pointer-events:none}
+.fp svg{display:block;width:100%;height:100%;overflow:visible;transform:rotate(var(--r));animation:bob var(--dur) ease-in-out infinite alternate;animation-delay:var(--bd);filter:drop-shadow(0 6px 0 #00000038)}
+.fp.spin svg{animation:spin 16s linear infinite}
+@keyframes bob{from{transform:translateY(-7px) rotate(calc(var(--r) - 6deg))}to{transform:translateY(7px) rotate(calc(var(--r) + 6deg))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hp{position:absolute;z-index:3;--k:.56}
+.hp.wide{display:none}
+.verdict{--cup:#2a1230}
+.h3p{display:flex;align-items:center;gap:12px}
+.h3p .fp{--k:.4}
+@media (min-width:1000px){
+  .head,.verdict .wrap{position:relative}
+  .head h2{max-width:calc(100% - 300px)}
+  .head .lede{max-width:min(62ch,calc(100% - 300px))}
+  .props{position:absolute;right:0;top:50%;transform:translateY(-50%);height:auto;margin:0;--k:1}
+  .verdict .props{right:24px;top:-34px;transform:none}
+  .hp{--k:1}
+  .hp.wide{display:block}
+}
+@media (prefers-reduced-motion:reduce){.fp svg{animation:none}}
+
 @media (max-width:960px){
   .tickets,.pairs,.next{grid-template-columns:1fr}
   .verdict .grid{grid-template-columns:1fr}
@@ -231,6 +254,23 @@ footer{padding:36px 0 70px;color:var(--muted);font-size:14px;max-width:80ch}
 </style>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="p-popcorn" viewBox="0 0 100 100"><g stroke="#1d151c" stroke-width="3" stroke-linejoin="round"><circle cx="32" cy="34" r="12" fill="#ffe9a8"/><circle cx="68" cy="34" r="12" fill="#ffe9a8"/><circle cx="50" cy="24" r="14" fill="#fff3c9"/><circle cx="41" cy="40" r="10" fill="#fff3c9"/><circle cx="60" cy="40" r="10" fill="#ffe9a8"/><path d="M22 44H78L70 95H30Z" fill="#f4ebd9"/><path d="M22 44H34L37 95H30ZM44 44H56L55 95H45ZM66 44H78L70 95H63Z" fill="#e8492f"/></g></symbol>
+    <symbol id="p-ticket" viewBox="0 0 100 100"><path d="M6 28H94V43A7 7 0 0 0 94 57V72H6V57A7 7 0 0 0 6 43Z" fill="#f6c544" stroke="#1d151c" stroke-width="3" stroke-linejoin="round"/><path d="M68 32V68" stroke="#1d151c" stroke-width="2.5" stroke-dasharray="4 4"/><polygon points="37,37 40.2,45.6 49.4,46 42.2,51.7 44.6,60.5 37,55.5 29.4,60.5 31.8,51.7 24.6,46 33.8,45.6" fill="#1d151c"/><path d="M76 44H86M76 56H86" stroke="#1d151c" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="p-tomato" viewBox="0 0 100 100"><circle cx="50" cy="57" r="33" fill="#e8492f" stroke="#1d151c" stroke-width="3"/><path d="M50 30L41 20L46 31L32 27L44 36L34 44L50 38L66 44L56 36L68 27L54 31L59 20Z" fill="#4c9a4f" stroke="#1d151c" stroke-width="3" stroke-linejoin="round"/><path d="M28 54A23 23 0 0 1 39 39" stroke="#ffb3a3" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="p-splat" viewBox="0 0 100 100"><g fill="#e8492f"><circle cx="50" cy="50" r="26"/><circle cx="22" cy="40" r="10"/><circle cx="30" cy="74" r="12"/><circle cx="76" cy="68" r="11"/><circle cx="78" cy="32" r="9"/><circle cx="52" cy="16" r="8"/><circle cx="10" cy="62" r="5"/><circle cx="92" cy="50" r="5"/><circle cx="60" cy="92" r="6"/><circle cx="90" cy="14" r="4"/></g><g fill="#ffd6a0"><ellipse cx="44" cy="46" rx="3" ry="5"/><ellipse cx="58" cy="56" rx="3" ry="5" transform="rotate(40 58 56)"/><ellipse cx="48" cy="63" rx="3" ry="5" transform="rotate(-30 48 63)"/></g></symbol>
+    <symbol id="p-reel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#4a3d4c" stroke="#1d151c" stroke-width="3"/><circle cx="50" cy="50" r="38" fill="none" stroke="#f4ebd9" stroke-width="1.5" opacity=".5"/><g fill="#151015" stroke="#1d151c" stroke-width="2"><circle cx="50" cy="25" r="10"/><circle cx="73.8" cy="42.3" r="10"/><circle cx="64.7" cy="70.2" r="10"/><circle cx="35.3" cy="70.2" r="10"/><circle cx="26.2" cy="42.3" r="10"/></g><circle cx="50" cy="50" r="6" fill="#f4ebd9"/></symbol>
+    <symbol id="p-clapper" viewBox="0 0 100 100"><g stroke="#1d151c" stroke-width="3" stroke-linejoin="round"><g transform="rotate(-14 12 46)"><rect x="12" y="31" width="76" height="14" rx="2" fill="#f4ebd9"/><path d="M24 31L32 45H42L34 31ZM48 31L56 45H66L58 31ZM72 31L80 45H88V41L82 31Z" fill="#1d151c" stroke="none"/></g><rect x="12" y="46" width="76" height="46" rx="4" fill="#4a3d4c"/><rect x="12" y="46" width="76" height="13" fill="#f4ebd9"/><path d="M24 46L32 59H42L34 46ZM48 46L56 59H66L58 46ZM72 46L80 59H88V55L82 46Z" fill="#1d151c" stroke="none"/></g><path d="M22 72H78M22 82H58" stroke="#f4ebd9" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="p-star" viewBox="0 0 100 100"><polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38" fill="var(--star,#f6c544)" stroke="#1d151c" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="p-glasses" viewBox="0 0 100 100"><g stroke="#1d151c" stroke-width="3" stroke-linejoin="round"><path d="M6 36H94V58A10 10 0 0 1 84 68H62L54 56H46L38 68H16A10 10 0 0 1 6 58Z" fill="#f4ebd9"/><rect x="13" y="43" width="28" height="18" rx="4" fill="#e8492f"/><rect x="59" y="43" width="28" height="18" rx="4" fill="#338ced"/></g></symbol>
+    <symbol id="p-soda" viewBox="0 0 100 100"><path d="M58 28L66 6" stroke="#1d151c" stroke-width="8" stroke-linecap="round"/><path d="M58 28L66 6" stroke="#f4ebd9" stroke-width="3.5" stroke-linecap="round"/><g stroke="#1d151c" stroke-width="3" stroke-linejoin="round"><path d="M30 36H70L64 95H36Z" fill="var(--cup,#e8492f)"/><path d="M32 56H68L66.6 70H33.4Z" fill="#f4ebd9"/><rect x="26" y="27" width="48" height="10" rx="3" fill="#f4ebd9"/></g></symbol>
+    <symbol id="p-kernel" viewBox="0 0 100 100"><g stroke="#1d151c" stroke-width="4"><circle cx="38" cy="42" r="20" fill="#ffe9a8"/><circle cx="62" cy="46" r="18" fill="#fff3c9"/><circle cx="48" cy="64" r="18" fill="#ffe9a8"/></g></symbol>
+    <symbol id="p-trophy" viewBox="0 0 100 100"><circle cx="27" cy="30" r="11" fill="none" stroke="#f6c544" stroke-width="5"/><circle cx="73" cy="30" r="11" fill="none" stroke="#f6c544" stroke-width="5"/><g fill="#f6c544" stroke="#1d151c" stroke-width="3" stroke-linejoin="round"><path d="M30 12H70V36A20 20 0 0 1 30 36Z"/><rect x="45" y="56" width="10" height="18"/><rect x="30" y="74" width="40" height="14" rx="3"/></g><path d="M38 20V34" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="p-strip" viewBox="0 0 100 100"><rect x="2" y="28" width="96" height="44" rx="3" fill="#4a3d4c" stroke="#1d151c" stroke-width="3"/><g fill="#f4ebd9"><rect x="8" y="39" width="24" height="22" rx="2"/><rect x="38" y="39" width="24" height="22" rx="2"/><rect x="68" y="39" width="24" height="22" rx="2"/></g><path d="M7 33.5H94M7 66.5H94" stroke="#151015" stroke-width="4" stroke-dasharray="5 6"/></symbol>
+  </defs>
+</svg>
 
 <header class="hero">
   <div class="wrap">
@@ -806,6 +846,68 @@ function filmTip(f){
       const fs = FULL.filter(f => f.g === c), vs = KEYS.map(k => mean(fs.map(f => f[k]))), top = Math.max(...vs);
       return "<tr><td>" + name + "</td><td class='n'>" + fs.length + "</td>" + vs.map(v => "<td class='n" + (v.toFixed(1) === top.toFixed(1) ? " top" : "") + "'>" + v.toFixed(1) + "</td>").join("") + "</tr>";
     }).join("") + "</tbody>";
+})();
+
+/* ---------- floating props ---------- */
+(function(){
+  const fp = (p, i, extra) => {
+    const [name, size, off, rot, cls] = p;
+    return "<div class='fp " + (cls || "") + " " + (extra || "") + "' data-d='" + ((i % 2 ? -1 : 1) * (0.04 + (i % 3) * 0.02)) + "' style='--s:" + size + ";--o:" + (off || 0) + ";--r:" + (rot || 0) + "deg;--dur:" + (2.8 + (i * 7) % 5 * 0.5) + "s;--bd:-" + (i * 0.8) + "s'><svg viewBox='0 0 100 100' aria-hidden='true'><use href='#p-" + name + "'/></svg></div>";
+  };
+  // [name, size in px, vertical offset, rotation, class]
+  const HEADS = {
+    run:      [["strip",124,-10,-10],["reel",112,12,0,"spin"]],
+    podium:   [["star",60,-34,-12],["trophy",128,0,6],["star",42,40,14]],
+    imdb:     [["glasses",134,0,-8],["soda",98,14,10]],
+    critics:  [["ticket",124,-16,-12],["popcorn",118,10,8]],
+    twins:    [["kernel",48,-30,0],["glasses",124,6,8],["kernel",38,34,20]],
+    fights:   [["tomato",98,-12,-10],["splat",116,14,0]],
+    patterns: [["reel",118,0,0,"spin"],["clapper",110,12,10]],
+    next:     [["popcorn",114,-8,-10],["ticket",114,16,12],["star",48,-34,10]]
+  };
+  Object.keys(HEADS).forEach(id => {
+    const host = document.querySelector("#" + id + " .head") || document.querySelector("#" + id + " .grid > div");
+    if (!host) return;
+    const g = document.createElement("div");
+    g.className = "props"; g.setAttribute("aria-hidden", "true");
+    g.innerHTML = HEADS[id].map((p, i) => fp(p, i)).join("");
+    host.insertBefore(g, host.firstChild);
+  });
+  // the marquee gets props on its corners: [prop, css position, only on wide screens]
+  const marquee = document.querySelector(".marquee");
+  [[["popcorn",128,0,-14],"left:-36px;top:-52px"],
+   [["clapper",112,0,12],"right:-20px;top:-38px"],
+   [["ticket",124,0,-12],"right:-16px;bottom:-30px"],
+   [["kernel",40,0,10],"left:44%;bottom:-18px"],
+   [["reel",170,0,0,"spin"],"right:36px;bottom:200px",1],
+   [["star",58,0,12],"right:150px;top:70px",1]
+  ].forEach(([p, pos, wide], i) => {
+    marquee.insertAdjacentHTML("beforeend", fp(p, i, "hp" + (wide ? " wide" : "")));
+    marquee.lastElementChild.style.cssText += ";" + pos;
+    marquee.lastElementChild.setAttribute("aria-hidden", "true");
+  });
+  // a prop beside the two podium titles
+  [["#top", ["star",80,0,-10]], ["#bottom", ["splat",90,0,0]]].forEach(([sel, p], i) => {
+    const h = document.querySelector(sel).parentNode.querySelector("h3");
+    h.classList.add("h3p"); h.insertAdjacentHTML("beforeend", fp(p, i + 2));
+  });
+  // props drift a little against the scroll
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const all = [...document.querySelectorAll(".fp")];
+  let queued = false;
+  function drift(){
+    queued = false;
+    const mid = innerHeight / 2;
+    all.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) return;
+      const cur = parseFloat(el.dataset.y || 0);
+      const y = ((r.top - cur + r.height / 2) - mid) * +el.dataset.d;
+      el.dataset.y = y; el.style.translate = "0 " + y.toFixed(1) + "px";
+    });
+  }
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(drift); } }, {passive:true});
+  drift();
 })();
 
 /* ---------- full scorecard ---------- */
